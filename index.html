@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StarX - SOCAR MF</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        socarDark: '#0f172a',
+                        socarBlue: '#005ea6',
+                        socarRed: '#e31b23',
+                        socarGreen: '#00a651'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-socarDark text-slate-100 min-h-screen font-sans flex flex-col justify-between">
+
+    <!-- HEADER -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur p-4">
+        <div class="max-width-6xl mx-auto flex justify-between items-center px-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-3 h-8 bg-gradient-to-b from-socarBlue via-socarRed to-socarGreen rounded-full"></div>
+                <h1 class="text-2xl font-bold tracking-wider text-white">StarX <span class="text-xs text-socarBlue font-mono">SOCAR MF</span></h1>
+            </div>
+            <div id="statusIndicator" class="text-xs px-3 py-1 bg-slate-800 rounded-full text-slate-400">
+                Sistem Hazırdır
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 relative overflow-hidden">
+            
+            <!-- 1. ANA MENÜ -->
+            <div id="mainMenu" class="space-y-6">
+                <div class="text-center space-y-2">
+                    <h2 class="text-xl font-semibold text-white">Xoş Gəlmisiniz</h2>
+                    <p class="text-sm text-slate-400">Zəhmət olmasa daxil olmaq üçün bölmə seçin</p>
+                </div>
+                
+                <div class="space-y-4 pt-4">
+                    <button onclick="navigate('adminPasscode')" class="w-full flex items-center justify-between p-4 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-socarBlue rounded-xl transition duration-200 group">
+                        <span class="font-medium text-white group-hover:text-socarBlue transition">1. Admin Girişi</span>
+                        <span class="text-xs text-slate-500">Şifrəli</span>
+                    </button>
+
+                    <button onclick="navigate('noqsanlarSection')" class="w-full flex items-center justify-between p-4 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-socarGreen rounded-xl transition duration-200 group">
+                        <span class="font-medium text-white group-hover:text-socarGreen transition">2. Nöqsanlar Bölməsi</span>
+                        <span id="noqsanCountBadge" class="text-xs bg-socarGreen/20 text-socarGreen px-2.5 py-0.5 rounded-full font-bold">0</span>
+                    </button>
+
+                    <button onclick="alert('SOCAR Monitorinq və Qiymətləndirmə (MF) Modulu v1.0.0')" class="w-full flex items-center justify-between p-4 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-slate-500 rounded-xl transition duration-200 group">
+                        <span class="font-medium text-slate-300 group-hover:text-white transition">3. SOCAR MF Məlumat</span>
+                        <span class="text-xs text-slate-500">Məlumat</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. ADMIN ŞİFRƏ PANELİ -->
+            <div id="adminPasscode" class="hidden space-y-6">
+                <div class="text-center space-y-2">
+                    <h2 class="text-xl font-semibold text-white">Admin Təsdiqləmə</h2>
+                    <p class="text-sm text-slate-400">Giriş üçün 6 rəqəmli kodu daxil edin</p>
+                </div>
+                <div class="space-y-4">
+                    <input type="password" id="passcodeField" placeholder="******" class="w-full text-center tracking-widest text-2xl p-3 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-socarBlue">
+                    <div class="flex space-x-3">
+                        <button onclick="navigate('mainMenu')" class="w-1/2 p-3 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl transition">Geri</button>
+                        <button onclick="checkPasscode()" class="w-1/2 p-3 bg-socarBlue hover:bg-blue-600 text-white font-medium rounded-xl transition">Giriş</button>
+                    </div>
+                    <p id="passError" class="text-xs text-socarRed text-center hidden">Yanlış kod daxil edilib!</p>
+                </div>
+            </div>
+
+            <!-- 3. ADMIN PANELİ (NÖQSAN ƏLAVƏ ET) -->
+            <div id="adminPanel" class="hidden space-y-6">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <h2 class="text-lg font-bold text-white">Admin Paneli</h2>
+                    <button onclick="logoutAdmin()" class="text-xs text-socarRed bg-socarRed/10 px-2.5 py-1 rounded-lg">Çıxış</button>
+                </div>
+                
+                <form id="noqsanForm" class="space-y-4" onsubmit="saveNoqsan(event)">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Nöqsan Adı</label>
+                        <input type="text" id="nName" required placeholder="Məsələn: Boru xəttində aşınma" class="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-socarBlue">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Sənəd Nömrəsi</label>
+                        <input type="text" id="nDoc" required placeholder="Məsələn: SOC-2026/11" class="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-socarBlue">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Koordinat</label>
+                        <input type="text" id="nCoords" required placeholder="Məsələn: 40.3953, 49.8822" class="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-socarBlue">
+                    </div>
+                    <button type="submit" class="w-full p-3 bg-socarGreen hover:bg-green-600 text-white font-semibold rounded-xl transition">Nöqsanı Sisteme Yaz</button>
+                </form>
+            </div>
+
+            <!-- 4. NÖQSANLAR SİYAHISI BÖLMƏSİ -->
+            <div id="noqsanlarSection" class="hidden space-y-6">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <h2 class="text-lg font-bold text-white">Qeydə Alınmış Nöqsanlar</h2>
+                    <button onclick="navigate('mainMenu')" class="text-xs text-slate-400 bg-slate-800 px-3 py-1 rounded-lg">Geri</button>
+                </div>
+
+                <div class="max-h-96 overflow-y-auto space-y-3 pr-1" id="noqsanContainer">
+                    <!-- Dinamik olaraq kartlar buraya düşəcək -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center p-4 border-t border-slate-800 bg-slate-900/30 text-xs text-slate-500">
+        StarX - SOCAR Monitorinq Sistemi © 2026. Bütün hüquqlar qorunur.
+    </footer>
+
+    <!-- LOGIC SCRIPT -->
+    <script>
+        // Lokal yaddaşda nöqsanları saxlamaq üçün array
+        let noqsanlar = JSON.parse(localStorage.getItem('starx_noqsanlar')) || [];
+
+        function updateBadges() {
+            document.getElementById('noqsanCountBadge').innerText = noqsanlar.length;
+            renderNoqsanlar();
+        }
+
+        function navigate(sectionId) {
+            const sections = ['mainMenu', 'adminPasscode', 'adminPanel', 'noqsanlarSection'];
+            sections.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            if(sectionId === 'adminPasscode') {
+                document.getElementById('passcodeField').value = '';
+                document.getElementById('passError').classList.add('hidden');
+            }
+        }
+
+        function checkPasscode() {
+            const entered = document.getElementById('passcodeField').value;
+            if (entered === '794105') {
+                navigate('adminPanel');
+            } else {
+                document.getElementById('passError').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            navigate('mainMenu');
+        }
+
+        function saveNoqsan(event) {
+            event.preventDefault();
+            const name = document.getElementById('nName').value;
+            const doc = document.getElementById('nDoc').value;
+            const coords = document.getElementById('nCoords').value;
+
+            const yangiNoqsan = {
+                id: Date.now(),
+                name: name,
+                doc: doc,
+                coords: coords,
+                date: new Date().toLocaleDateString('az-AZ')
+            };
+
+            noqsanlar.push(yangiNoqsan);
+            localStorage.setItem('starx_noqsanlar', JSON.stringify(noqsanlar));
+            
+            // Formu təmizlə
+            document.getElementById('noqsanForm').reset();
+            updateBadges();
+            
+            alert('Nöqsan uğurla əlavə edildi!');
+            navigate('mainMenu');
+        }
+
+        function renderNoqsanlar() {
+            const container = document.getElementById('noqsanContainer');
+            container.innerHTML = '';
+
+            if (noqsanlar.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-500 text-sm">
+                        Hələ ki qeydə alınmış nöqsan tapılmadı.
+                    </div>
+                `;
+                return;
+            }
+
+            noqsanlar.forEach(item => {
+                const itemHtml = `
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+                        <div class="flex justify-between items-start">
+                            <span class="text-sm font-bold text-white">${item.name}</span>
+                            <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded">${item.date}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-900 text-xs">
+                            <div>
+                                <span class="text-slate-500 block text-[10px]">SƏNƏD</span>
+                                <span class="font-mono text-slate-300">${item.doc}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block text-[10px]">KOORDİNAT</span>
+                                <span class="font-mono text-socarBlue">${item.coords}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += itemHtml;
+            });
+        }
+
+        // İlk işə düşmə
+        updateBadges();
+    </script>
+</body>
+  </html>
+  
